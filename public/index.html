@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart QR Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+        }
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 text-white">
+
+    <div class="w-full max-w-md glass rounded-2xl p-8 space-y-6 relative overflow-hidden">
+        <!-- Shine effect -->
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
+
+        <header class="text-center space-y-2">
+            <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">Smart QR</h1>
+            <p class="text-gray-400 text-sm">Generate beautiful QR codes instantly</p>
+        </header>
+
+        <div class="space-y-4">
+            <!-- Input Area -->
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Content</label>
+                <input type="text" id="qrInput" placeholder="Enter link, location, or text..." 
+                    class="w-full px-4 py-3 rounded-xl input-field transition-all duration-300 placeholder-gray-500">
+                <p id="errorMsg" class="text-red-400 text-xs mt-1 hidden">Please enter some content</p>
+            </div>
+
+            <!-- Customization Options -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Color</label>
+                    <div class="relative">
+                        <input type="color" id="qrColor" value="#000000" class="w-full h-10 rounded-xl cursor-pointer bg-transparent border-0 p-0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Background</label>
+                    <div class="relative">
+                        <input type="color" id="bgColor" value="#ffffff" class="w-full h-10 rounded-xl cursor-pointer bg-transparent border-0 p-0">
+                    </div>
+                </div>
+            </div>
+            
+             <!-- Size Selector -->
+             <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Size</label>
+                <select id="qrSize" class="w-full px-4 py-2 rounded-xl input-field appearance-none cursor-pointer">
+                    <option value="5" class="bg-gray-800">Small</option>
+                    <option value="10" class="bg-gray-800" selected>Medium</option>
+                    <option value="15" class="bg-gray-800">Large</option>
+                </select>
+            </div>
+
+            <!-- Generate Button -->
+            <button onclick="generateQR()" 
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 font-semibold shadow-lg hover:shadow-purple-500/30 transform hover:-translate-y-0.5 transition-all duration-300 active:scale-95">
+                Generate QR Code
+            </button>
+        </div>
+
+        <!-- Result Area -->
+        <div id="resultArea" class="hidden flex flex-col items-center space-y-4 pt-4 border-t border-gray-700">
+            <div class="relative group">
+                <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+                <div class="relative bg-white p-4 rounded-lg">
+                    <img id="qrImage" src="" alt="Generated QR Code" class="rounded w-full max-w-[200px] h-auto">
+                    <!-- Loading Spinner overlaid -->
+                    <div id="loadingSpinner" class="absolute inset-0 flex items-center justify-center bg-white/80 rounded-lg hidden">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex space-x-3 w-full">
+                <button onclick="downloadQR()" class="flex-1 py-2 px-4 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors text-sm font-medium flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                </button>
+                 <!-- Copy Button (Bonus) -->
+                 <button onclick="copyToClipboard()" class="flex-1 py-2 px-4 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors text-sm font-medium flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    Copy
+                </button>
+            </div>
+        </div>
+        
+    </div>
+
+    <footer class="mt-8 text-gray-500 text-xs">
+        Built by Amit Kumar Yadav
+    </footer>
+
+    <script>
+        const API_URL = '/api/generate'; // Relative path for Vercel
+
+        async function generateQR() {
+            const input = document.getElementById('qrInput').value.trim();
+            const color = document.getElementById('qrColor').value;
+            const bgColor = document.getElementById('bgColor').value;
+            const size = document.getElementById('qrSize').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const resultArea = document.getElementById('resultArea');
+            const qrImage = document.getElementById('qrImage');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+
+            if (!input) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            errorMsg.classList.add('hidden');
+
+            // Show loading UI
+            resultArea.classList.remove('hidden');
+            loadingSpinner.classList.remove('hidden');
+            
+            try {
+                // Determine if we are running locally or in prod (simple check, or just use relative path)
+                // For local development with file:// protocol this won't work, so assuming served or proxy
+                // In development we might need 'http://127.0.0.1:8000/api/generate' if not proxied
+                
+                // Construct request URL - adapt for local testing if needed
+                let fetchUrl = API_URL;
+                if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+                     // If serving html separately from uvicorn (e.g. live server), might need full URL
+                     // But if serving static from fastapi or using proxy, relative is fine.
+                     // Assuming standard Vercel dev or local fastapi static mount.
+                     // For pure local testing without serving static via fastapi:
+                     fetchUrl = 'http://127.0.0.1:8000/api/generate';
+                }
+
+                const response = await fetch(fetchUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        data: input,
+                        color: color,
+                        bg_color: bgColor,
+                        size: parseInt(size)
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to generate QR code');
+                }
+
+                const blob = await response.blob();
+                const imageUrl = URL.createObjectURL(blob);
+                qrImage.src = imageUrl;
+                
+            } catch (error) {
+                console.error(error);
+                alert('Error generating QR code. Please ensure backend is running.');
+            } finally {
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        function downloadQR() {
+            const qrImage = document.getElementById('qrImage');
+            if (qrImage.src) {
+                const link = document.createElement('a');
+                link.href = qrImage.src;
+                link.download = 'smart-qr-code.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        async function copyToClipboard() {
+            const qrImage = document.getElementById('qrImage');
+            if (!qrImage.src) return;
+
+            try {
+                const response = await fetch(qrImage.src);
+                const blob = await response.blob();
+                await navigator.clipboard.write([
+                    new ClipboardItem({
+                        [blob.type]: blob
+                    })
+                ]);
+                alert('QR Code copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+                alert('Failed to copy to clipboard.');
+            }
+        }
+    </script>
+</body>
+</html>

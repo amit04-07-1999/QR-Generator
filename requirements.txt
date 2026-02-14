@@ -1,0 +1,5 @@
+fastapi
+qrcode
+pillow
+uvicorn
+python-multipart
